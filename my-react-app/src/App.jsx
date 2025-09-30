@@ -1,6 +1,6 @@
 import { useRef, useState, Suspense, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, useGLTF, Html } from "@react-three/drei";
+import { OrbitControls, useGLTF, Html, Environment } from "@react-three/drei";
 import * as THREE from "three";
 import "./App.css";
 
@@ -160,10 +160,14 @@ export default function App() {
 
       <div className="canvas-wrapper">
         <Canvas camera={{ position: [0, 2, 5], fov: 60 }} shadows>
-          <ambientLight intensity={0.4} />
+          {/* Option 1: Add an environment map for realistic reflections */}
+          <Environment preset="sunset" />
+
+          {/* Option 2: Or, increase the intensity of existing lights */}
+          <ambientLight intensity={1.5} />
           <directionalLight
             position={[5, 10, 5]}
-            intensity={1}
+            intensity={2}
             castShadow
             shadow-mapSize-width={2048}
             shadow-mapSize-height={2048}
