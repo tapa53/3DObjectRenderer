@@ -1,29 +1,45 @@
 import { useRef, useState, Suspense, useEffect } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Html } from "@react-three/drei";
-import { Physics, usePlane, useBox } from "@react-three/cannon";
+import * as THREE from "three";
 import "./App.css";
 
-// --- Physics Model Component ---
+// --- Animated Model Component ---
 
 /**
  * Component responsible for loading and displaying the GLTF model
- * and attaching a physics body (a simplified bounding box).
+ * and playing its animation.
  */
-function GltfPhysicsModel({ url, ...props }) {
-  // 1. Load the visual scene
-  const { scene } = useGLTF(url);
+function GltfAnimatedModel({ url, ...props }) {
+  const group = useRef();
+  const { scene, animations } = useGLTF(url);
+  const mixer = useRef();
 
-  // 2. Define the physics body (a box shape is a good default for complex geometry)
-  // The useBox hook returns an array: [ref for the visual mesh, api for controlling the body]
-  const [ref, api] = useBox(() => ({
-    mass: 1, // The object has mass, so it will fall
-    position: [0, 5, 0], // Start it higher up so it has room to fall
-    args: [1, 0.3, 1], // Simplified physics bounding box size
-    ...props,
-  }));
+  useEffect(() => {
+    if (animations && animations.length > 0) {
+      mixer.current = new THREE.AnimationMixer(scene);
+      const action = mixer.current.clipAction(animations[0]);
+      action.setLoop(THREE.LoopOnce, 1); // Play once
+      action.clampWhenFinished = true; // Hold last frame
 
-  // Ensure the loaded scene and its children cast/receive shadows
+      // Delay the animation start by 1 second (1000ms)
+      const timer = setTimeout(() => {
+        action.play();
+      }, 1000);
+
+      return () => {
+        clearTimeout(timer); // Clean up the timer on unmount
+        if (mixer.current) {
+          mixer.current.stopAllAction();
+        }
+      };
+    }
+  }, [scene, animations]);
+
+  useFrame((state, delta) => {
+    if (mixer.current) mixer.current.update(delta);
+  });
+
   useEffect(() => {
     scene.traverse((child) => {
       if (child.isMesh) {
@@ -33,25 +49,14 @@ function GltfPhysicsModel({ url, ...props }) {
     });
   }, [scene]);
 
-  // 3. The primitive object's ref is tied to the physics body ref
-  return <primitive object={scene} ref={ref} scale={1} />;
+  return <primitive object={scene} ref={group} scale={1} />;
 }
 
-// --- Physics Ground Plane ---
+// --- Ground Plane (visual only, no physics) ---
 
-/**
- * Component for the static ground plane (mass: 0).
- */
 function Ground(props) {
-  // usePlane returns a physics body with a plane shape
-  const [ref] = usePlane(() => ({
-    mass: 0, // Mass 0 means it is static (immovable)
-    rotation: [-Math.PI / 2, 0, 0], // Rotate 90 degrees on the X-axis to make it flat
-    ...props,
-  }));
-
   return (
-    <mesh ref={ref} receiveShadow>
+    <mesh receiveShadow {...props}>
       <planeGeometry args={[10, 10]} />
       <meshStandardMaterial color="#374151" />
     </mesh>
@@ -87,9 +92,9 @@ export default function App() {
 
   return (
     <div className="app-container">
-      <h1 className="header">Local GLB File Viewer (Physics Enabled)</h1>
+      <h1 className="header">Local GLB File Viewer (Animation Enabled)</h1>
       <p className="paragraph">
-        The object now falls due to gravity and lands on the static plane.
+        The object now plays its animation instead of falling.
       </p>
 
       <div
@@ -155,43 +160,39 @@ export default function App() {
 
       <div className="canvas-wrapper">
         <Canvas camera={{ position: [0, 2, 5], fov: 60 }} shadows>
-          <Physics gravity={[0, -9.81, 0]}>
-            {" "}
-            {/* Standard Earth gravity */}
-            <Suspense fallback={<ModelLoader />}>
-              <ambientLight intensity={0.4} />
-              <directionalLight
-                position={[5, 10, 5]}
-                intensity={1}
-                castShadow
-                shadow-mapSize-width={2048}
-                shadow-mapSize-height={2048}
-              />
+          <ambientLight intensity={0.4} />
+          <directionalLight
+            position={[5, 10, 5]}
+            intensity={1}
+            castShadow
+            shadow-mapSize-width={2048}
+            shadow-mapSize-height={2048}
+          />
 
-              {/* 2. Use the dedicated Ground component with mass: 0 */}
-              <Ground position={[0, -1, 0]} />
+          {/* Visual ground only */}
+          <Ground position={[0, -1, 0]} rotation={[-Math.PI / 2, 0, 0]} />
 
-              {/* 3. Load the model, which now creates a physics body */}
-              {modelUrl ? (
-                <GltfPhysicsModel url={modelUrl} />
-              ) : (
-                <Html center>
-                  <p
-                    className="paragraph"
-                    style={{
-                      color: "#F59E0B",
-                      fontSize: "1.2rem",
-                      padding: "1rem",
-                      backgroundColor: "rgba(0,0,0,0.5)",
-                      borderRadius: "0.5rem",
-                    }}
-                  >
-                    Select a model file to see it drop!
-                  </p>
-                </Html>
-              )}
-            </Suspense>
-          </Physics>
+          {/* Load the model, which now plays its animation */}
+          <Suspense fallback={<ModelLoader />}>
+            {modelUrl ? (
+              <GltfAnimatedModel url={modelUrl} />
+            ) : (
+              <Html center>
+                <p
+                  className="paragraph"
+                  style={{
+                    color: "#F59E0B",
+                    fontSize: "1.2rem",
+                    padding: "1rem",
+                    backgroundColor: "rgba(0,0,0,0.5)",
+                    borderRadius: "0.5rem",
+                  }}
+                >
+                  Select a model file to see its animation!
+                </p>
+              </Html>
+            )}
+          </Suspense>
 
           <OrbitControls enableDamping dampingFactor={0.1} />
         </Canvas>
