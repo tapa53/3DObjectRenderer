@@ -1,15 +1,15 @@
 import React from "react";
 import "./styles/App.css";
-import TireFitment from "./pages/TireFitment.jsx";
+import NewChainForm from "./pages/NewChainForm.jsx";
 
 const App = () => {
-  const [currentPage, setCurrentPage] = React.useState("tireFitment");
+  const [currentPage, setCurrentPage] = React.useState("newChainForm");
 
   switch (currentPage) {
-    case "tireFitment":
-      return <TireFitment />;
+    case "newChainForm":
+      return <NewChainForm />;
     default:
-      return <TireFitment />;
+      return <NewChainForm />;
   }
 };
 
