@@ -3,7 +3,7 @@ import "../styles/NewChainForm.css";
 import Button from "../components/Button";
 import CardContainer from "../components/CardContainer";
 
-const TireFitment = () => {
+const NewChainForm = ({ onNavigate }) => {
   const flexInputStyle = {
     flex: 1,
     minWidth: 0,
@@ -61,10 +61,12 @@ const TireFitment = () => {
         <label>Dekkprodusent</label>
         <Input name="myInput" style={{ width: "100%", marginBottom: "15px" }} />
 
-        <Button>Finn nærmeste oppskrift</Button>
+        <Button onClick={() => onNavigate("chainMatch")}>
+          Finn nærmeste oppskrift
+        </Button>
       </CardContainer>
     </div>
   );
 };
 
-export default TireFitment;
+export default NewChainForm;
