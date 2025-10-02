@@ -2,6 +2,7 @@ import Input from "../components/Input";
 import "../styles/NewChainForm.css";
 import Button from "../components/Button";
 import CardContainer from "../components/CardContainer";
+import CenteredContent from "../components/CenteredContent";
 
 const NewChainForm = ({ onNavigate }) => {
   const flexInputStyle = {
@@ -11,15 +12,7 @@ const NewChainForm = ({ onNavigate }) => {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        width: "100vw",
-        height: "100vh",
-      }}
-    >
+    <CenteredContent>
       <CardContainer style={{ gridAutoColumns: "11fr" }}>
         <h2>Ny kjetting</h2>
         <label>Velg dekk:</label>
@@ -65,7 +58,7 @@ const NewChainForm = ({ onNavigate }) => {
           Finn nærmeste oppskrift
         </Button>
       </CardContainer>
-    </div>
+    </CenteredContent>
   );
 };
 
