@@ -1,0 +1,35 @@
+p {
+  margin: 0;
+}
+
+.match-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.match-column {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.match-column-left {
+  border-right: 1px solid #a6bbc8;
+  padding: 20px 70px 20px 0;
+}
+
+.match-column-right {
+  padding: 20px 0 20px 70px;
+}
+
+.match-column-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.highlight-text {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0;
+}

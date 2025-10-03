@@ -54,7 +54,10 @@ const NewChainForm = ({ onNavigate }) => {
         <label>Dekkprodusent</label>
         <Input name="myInput" style={{ width: "100%", marginBottom: "15px" }} />
 
-        <Button onClick={() => onNavigate("chainMatch")}>
+        <Button
+          style={{ backgroundColor: "black", color: "white" }}
+          onClick={() => onNavigate("chainMatch")}
+        >
           Finn nærmeste oppskrift
         </Button>
       </CardContainer>

@@ -1,0 +1,21 @@
+.data-grid-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.data-grid-column {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  align-content: start;
+}
+
+.data-grid-label,
+.data-grid-value {
+  margin: 0;
+}
+
+.data-grid-value {
+  font-weight: bold;
+}

@@ -4,11 +4,7 @@
   height: 40px;
   border-radius: 20px;
   border: none;
-  color: #ffffff;
-  background-color: #000000;
   cursor: pointer;
-}
-
-.custom-button:hover {
-  background-color: #333;
+  font-weight: "bold";
+  width: "100%";
 }

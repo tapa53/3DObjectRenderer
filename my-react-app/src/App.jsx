@@ -2,6 +2,7 @@ import React from "react";
 import "./styles/App.css";
 import NewChainForm from "./pages/NewChainForm.jsx";
 import ChainMatch from "./pages/ChainMatch.jsx";
+import ChainPreview from "./pages/ChainPreview.jsx";
 
 const App = () => {
   const [currentPage, setCurrentPage] = React.useState("newChainForm");
@@ -14,7 +15,9 @@ const App = () => {
     case "newChainForm":
       return <NewChainForm onNavigate={handleNavigate} />;
     case "chainMatch":
-      return <ChainMatch />;
+      return <ChainMatch onNavigate={handleNavigate} />;
+    case "chainPreview":
+      return <ChainPreview />;
     default:
       return <NewChainForm />;
   }
